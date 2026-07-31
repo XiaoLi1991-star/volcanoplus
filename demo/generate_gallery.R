@@ -14,7 +14,7 @@ plot_for <- function(template_name,
                      title = NULL,
                      legend_position = "top") {
   vp_plot(
-    data = airway_dex,
+    data = airway_demo,
     log2fc = "log2FC",
     pvalue = "FDR",
     label = "gene",
@@ -117,8 +117,9 @@ gallery <- patchwork::wrap_plots(gallery_plots, ncol = 2) +
   patchwork::plot_annotation(
     title = "volcanoplus: point palette x label display",
     subtitle = paste(
-      "Real source data: GSE52778 airway cells, dexamethasone vs untreated;",
-      sprintf("%s filtered genes;", format(nrow(airway_dex), big.mark = ",")),
+      "Source-derived demo: GSE52778 airway cells, dexamethasone vs untreated;",
+      sprintf("%s filtered genes;", format(nrow(airway_demo), big.mark = ",")),
+      "selected display values adjusted for label separation;",
       "automatic labels: top 5 per direction; dashed lines:",
       "abs(log2FC) >= log2(1.5), FDR <= 0.05"
     ),

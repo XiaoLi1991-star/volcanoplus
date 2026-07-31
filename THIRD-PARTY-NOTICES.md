@@ -29,5 +29,13 @@ The gallery preparation script:
   dexamethasone-treated versus untreated;
 - uses the submitted `q_value` as FDR.
 
+The filtered source values are retained unchanged in the script's
+`airway_dex` object. The rendered gallery uses a separate `airway_demo` copy:
+ten default labelled genes receive documented display-only log2 fold changes,
+and the ten submitted zero FDR values receive an ordered ladder of small
+positive display values. The original values remain in `source_log2FC` and
+`source_FDR`. These adjustments improve label-layout demonstration and are not
+intended for scientific interpretation.
+
 The downloaded GEO file is not committed to this repository and is not
 included in the R source package.

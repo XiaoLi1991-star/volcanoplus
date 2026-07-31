@@ -20,8 +20,18 @@ The article is distributed under the Creative Commons Attribution license.
 (or `VOLCANOPLUS_DATA_CACHE`). It retains `OK` Cuffdiff rows with mean FPKM
 of at least 1, removes undefined fold-change sentinels, reverses the submitted
 fold-change sign so positive values mean dexamethasone-treated versus
-untreated, and uses the submitted `q_value` as FDR. It does not fabricate or
-jitter values.
+untreated, and uses the submitted `q_value` as FDR.
+
+The script keeps these filtered source values unchanged in `airway_dex` and
+creates a separate `airway_demo` object for the gallery. In `airway_demo`, the
+display log2 fold changes of the ten default labelled genes are spread across
+the two volcano wings, and the ten submitted zero FDR values are replaced by a
+documented ordered ladder of small positive display values. The exact genes and
+values are listed in `airway_demo_adjustments` inside the preparation script.
+The original values remain available as `source_log2FC` and `source_FDR`.
+
+These adjustments exist only to demonstrate point and label layouts. Use
+`airway_dex`, not `airway_demo`, for scientific interpretation.
 
 The downloaded file is intentionally kept outside the package and Git. See
 [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) for attribution and

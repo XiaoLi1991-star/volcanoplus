@@ -185,9 +185,14 @@ Identifies CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates
 Cytokine Function in Airway Smooth Muscle Cells*.
 [doi:10.1371/journal.pone.0099625](https://doi.org/10.1371/journal.pone.0099625)
 
-The preparation script downloads the public GEO table to an external cache,
-applies documented quality filters, and uses the submitted Cuffdiff fold
-changes and FDR values. It does not fabricate or jitter values.
+The preparation script downloads the public GEO table to an external cache and
+keeps the filtered submitted values unchanged as `airway_dex`. The gallery
+uses a separate `airway_demo` copy in which the ten default labelled genes are
+spread across the volcano wings and submitted zero FDR values receive
+documented small positive display values. Original values remain available as
+`source_log2FC` and `source_FDR`; the display-adjusted copy is not intended for
+scientific interpretation. The exact adjustment table is recorded in
+[`data-raw/prepare_airway_demo.R`](data-raw/prepare_airway_demo.R).
 
 ```sh
 Rscript demo/generate_gallery.R
