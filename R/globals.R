@@ -1,0 +1,14 @@
+utils::globalVariables(c(
+  ".vp_flag_hjust",
+  ".vp_flag_x",
+  ".vp_flag_y",
+  ".vp_gate",
+  ".vp_label",
+  ".vp_label_colour",
+  ".vp_log2fc",
+  ".vp_number",
+  ".vp_number_x",
+  ".vp_number_y",
+  ".vp_score",
+  ".vp_status"
+))

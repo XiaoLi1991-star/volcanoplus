@@ -1,0 +1,26 @@
+Package: volcanoplus
+Title: Publication-Ready Volcano Plot Templates
+Version: 0.1.0
+Authors@R: person("xiaoli", email = "xiaoli@example.com", role = c("aut", "cre"))
+Description: Builds publication-ready volcano plots with a focused collection
+    of point palettes and gene-label layouts. Templates share one data and
+    threshold interface so visual styles can be compared without rewriting
+    plotting code.
+License: MIT + file LICENSE
+URL: https://github.com/XiaoLi1991-star/volcanoplus
+BugReports: https://github.com/XiaoLi1991-star/volcanoplus/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Imports:
+    ggplot2,
+    ggrepel (>= 0.9.6),
+    grDevices,
+    grid
+Suggests:
+    patchwork,
+    readxl,
+    ragg,
+    svglite,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3

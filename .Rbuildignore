@@ -1,0 +1,8 @@
+^data-raw$
+^demo$
+^man/figures$
+^README\.Rmd$
+^\.github$
+^volcanoplus.*\.tar\.gz$
+^volcanoplus\.Rcheck$
+^Agent\.md$

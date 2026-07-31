@@ -1,0 +1,9 @@
+data-raw/*.xlsx
+demo/output/*
+!demo/output/.gitkeep
+*.Rcheck/
+*.tar.gz
+Rplots.pdf
+.Rhistory
+.RData
+.DS_Store
