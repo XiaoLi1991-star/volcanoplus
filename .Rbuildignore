@@ -1,6 +1,8 @@
 ^data-raw$
 ^demo$
 ^man/figures$
+^LICENSE\.md$
+^THIRD-PARTY-NOTICES\.md$
 ^README\.Rmd$
 ^\.github$
 ^volcanoplus.*\.tar\.gz$

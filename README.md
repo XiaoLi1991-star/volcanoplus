@@ -150,21 +150,29 @@ vp_save(plot, "volcano.svg")
 
 ## Reproduce the gallery
 
-The gallery uses 31,537 gene-level rows from the source workbook for Figure 2A
-of Zhao C, Hu X, Guan X, et al. (2025), *Molecular landscape, subtypes, and
-therapeutic vulnerabilities of central nervous system solitary fibrous
-tumors*, Nature Communications 16, 7870.
-[doi:10.1038/s41467-025-63039-4](https://doi.org/10.1038/s41467-025-63039-4)
+The gallery uses the processed dexamethasone-versus-untreated
+differential-expression table from the human airway smooth-muscle RNA-seq
+experiment deposited as
+[NCBI GEO GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778).
+The associated PLOS ONE study is distributed under the Creative Commons
+Attribution license:
 
-The preparation script downloads the public workbook to an external cache. It
-does not fabricate or jitter values.
+Himes BE, Jiang X, Wagner P, et al. (2014), *RNA-Seq Transcriptome Profiling
+Identifies CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates
+Cytokine Function in Airway Smooth Muscle Cells*.
+[doi:10.1371/journal.pone.0099625](https://doi.org/10.1371/journal.pone.0099625)
+
+The preparation script downloads the public GEO table to an external cache,
+applies documented quality filters, and uses the submitted Cuffdiff fold
+changes and FDR values. It does not fabricate or jitter values.
 
 ```sh
 Rscript demo/generate_gallery.R
 ```
 
-Set `VOLCANOPLUS_DATA_CACHE` to reuse a downloaded workbook from a directory
-outside the package source.
+Set `VOLCANOPLUS_DATA_CACHE` to reuse the downloaded file from a directory
+outside the package source. Attribution and processing details are recorded in
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 ## Machine-readable interface
 
@@ -176,5 +184,10 @@ labels, class counts, seed, and export defaults attached to a plot.
 
 ## License
 
-MIT © xiaoli. Bug reports and feature requests are welcome in the
+The original package code and documentation are released under the
+[MIT License](LICENSE.md), © 2026 xiaoli. External datasets retain their
+source terms; see
+[`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+Bug reports and feature requests are welcome in the
 [issue tracker](https://github.com/XiaoLi1991-star/volcanoplus/issues).

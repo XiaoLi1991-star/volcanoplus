@@ -1,6 +1,6 @@
 options(warn = 2)
 
-source(file.path("data-raw", "prepare_sft_demo.R"))
+source(file.path("data-raw", "prepare_airway_demo.R"))
 for (r_file in sort(list.files("R", pattern = "\\.[Rr]$", full.names = TRUE))) {
   source(r_file)
 }
@@ -14,16 +14,16 @@ plot_for <- function(template_name,
                      title = NULL,
                      legend_position = "top") {
   vp_plot(
-    data = sft_fig2a,
-    log2fc = "logFC",
-    pvalue = "P.Value",
+    data = airway_dex,
+    log2fc = "log2FC",
+    pvalue = "FDR",
     label = "gene",
     template = template_name,
     label_genes = label_genes,
     top_n = top_n,
     fc_cutoff = log2(1.5),
     p_cutoff = 0.05,
-    pvalue_label = "P",
+    pvalue_label = "FDR",
     legend_position = legend_position,
     title = title,
     seed = 2026
@@ -46,13 +46,13 @@ small_plots <- lapply(template_names, function(template_name) {
     plot_for(
       template_name,
       top_n = 0,
-      label_genes = c("LINC02086", "HOXB9", "DMD", "AQP4")
+      label_genes = c("KLF15", "FKBP5", "KCTD12", "SOX4")
     )
   } else if (identical(template_name, "numbered_key")) {
     plot_for(
       template_name,
       top_n = 0,
-      label_genes = c("HOXB9", "DMD", "DOCK5", "AQP4")
+      label_genes = c("KLF15", "FKBP5", "KCTD12", "SOX4")
     )
   } else if (identical(template_name, "top_flag")) {
     plot_for(template_name, top_n = 1)
@@ -117,9 +117,10 @@ gallery <- patchwork::wrap_plots(gallery_plots, ncol = 2) +
   patchwork::plot_annotation(
     title = "volcanoplus: point palette x label display",
     subtitle = paste(
-      "Real source data: CNS vs peripheral solitary fibrous tumors, 31,537 genes;",
+      "Real source data: GSE52778 airway cells, dexamethasone vs untreated;",
+      sprintf("%s filtered genes;", format(nrow(airway_dex), big.mark = ",")),
       "automatic labels: top 5 per direction; dashed lines:",
-      "abs(log2FC) >= log2(1.5), P <= 0.05"
+      "abs(log2FC) >= log2(1.5), FDR <= 0.05"
     ),
     theme = ggplot2::theme(
       plot.title = ggplot2::element_text(size = 17, face = "bold", colour = "#17191D"),

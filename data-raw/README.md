@@ -1,18 +1,28 @@
 # Demo source data
 
-The demo uses the author-provided Source Data workbook for:
+The gallery uses the processed differential-expression table deposited under
+NCBI GEO accession
+[GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778):
 
-Zhao C, Hu X, Guan X, et al. *Molecular landscape, subtypes, and
-therapeutic vulnerabilities of central nervous system solitary fibrous
-tumors*. Nature Communications 16, 7870 (2025).
-https://doi.org/10.1038/s41467-025-63039-4
+`GSE52778_Dex_vs_Untreated_gene_exp.diff.gz`
 
-`Fig. 2A` contains 31,537 gene-level rows with `logFC`, `P.Value`, and
-`adj.P.Val` from the comparison of CNS and peripheral solitary fibrous
-tumors. `prepare_sft_demo.R` downloads the public workbook to a temporary
-cache (or `VOLCANOPLUS_DATA_CACHE`) and reads that worksheet without
-fabricating or jittering any values.
+The experiment compared four primary human airway smooth-muscle cell lines
+treated with dexamethasone against untreated controls:
 
-The downloaded XLSX is intentionally kept outside the package and Git.
-Consult the article and its source-data terms before redistributing the
-workbook.
+Himes BE, Jiang X, Wagner P, et al. *RNA-Seq Transcriptome Profiling
+Identifies CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates
+Cytokine Function in Airway Smooth Muscle Cells*. PLOS ONE 9(6): e99625
+(2014). https://doi.org/10.1371/journal.pone.0099625
+
+The article is distributed under the Creative Commons Attribution license.
+
+`prepare_airway_demo.R` downloads the public GEO file to a temporary cache
+(or `VOLCANOPLUS_DATA_CACHE`). It retains `OK` Cuffdiff rows with mean FPKM
+of at least 1, removes undefined fold-change sentinels, reverses the submitted
+fold-change sign so positive values mean dexamethasone-treated versus
+untreated, and uses the submitted `q_value` as FDR. It does not fabricate or
+jitter values.
+
+The downloaded file is intentionally kept outside the package and Git. See
+[`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) for attribution and
+license scope.
