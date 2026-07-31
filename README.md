@@ -177,8 +177,8 @@ The gallery uses the processed dexamethasone-versus-untreated
 differential-expression table from the human airway smooth-muscle RNA-seq
 experiment deposited as
 [NCBI GEO GSE52778](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE52778).
-The associated PLOS ONE study is distributed under the Creative Commons
-Attribution license:
+The associated PLOS ONE study is distributed under the
+[Creative Commons Attribution 4.0 license](https://creativecommons.org/licenses/by/4.0/):
 
 Himes BE, Jiang X, Wagner P, et al. (2014), *RNA-Seq Transcriptome Profiling
 Identifies CRISPLD2 as a Glucocorticoid Responsive Gene that Modulates
@@ -187,12 +187,19 @@ Cytokine Function in Airway Smooth Muscle Cells*.
 
 The preparation script downloads the public GEO table to an external cache and
 keeps the filtered submitted values unchanged as `airway_dex`. The gallery
-uses a separate `airway_demo` copy in which the ten default labelled genes are
-spread across the volcano wings and submitted zero FDR values receive
-documented small positive display values. Original values remain available as
-`source_log2FC` and `source_FDR`; the display-adjusted copy is not intended for
-scientific interpretation. The exact adjustment table is recorded in
-[`data-raw/prepare_airway_demo.R`](data-raw/prepare_airway_demo.R).
+uses a separate source-shaped derivative named `airway_demo`: every source row
+receives small deterministic coordinate perturbations, the ten default label
+rows receive documented display anchors, and 90 mirrored support points make
+the two volcano wings more balanced. Threshold guards preserve the original
+FC/P evidence class of every source-derived row.
+
+Original coordinates remain available as `source_log2FC` and `source_FDR`, and
+`demo_origin` distinguishes source-derived rows from `synthetic_support` rows.
+This display dataset is not intended for scientific interpretation. The exact
+recipe and adjustment table are recorded in
+[`data-raw/prepare_airway_demo.R`](data-raw/prepare_airway_demo.R). Attribution
+is retained because modifying CC BY material does not remove its attribution
+requirements.
 
 ```sh
 Rscript demo/generate_gallery.R

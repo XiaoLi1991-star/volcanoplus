@@ -118,8 +118,12 @@ gallery <- patchwork::wrap_plots(gallery_plots, ncol = 2) +
     title = "volcanoplus: point palette x label display",
     subtitle = paste(
       "Source-derived demo: GSE52778 airway cells, dexamethasone vs untreated;",
-      sprintf("%s filtered genes;", format(nrow(airway_demo), big.mark = ",")),
-      "selected display values adjusted for label separation;",
+      sprintf(
+        "%s filtered source rows + %s display support points;",
+        format(nrow(airway_dex), big.mark = ","),
+        format(sum(airway_demo$demo_origin == "synthetic_support"), big.mark = ",")
+      ),
+      "deterministically refined for label separation;",
       "automatic labels: top 5 per direction; dashed lines:",
       "abs(log2FC) >= log2(1.5), FDR <= 0.05"
     ),

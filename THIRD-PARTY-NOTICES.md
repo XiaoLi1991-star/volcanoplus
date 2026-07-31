@@ -17,8 +17,10 @@ expression table:
   Cytokine Function in Airway Smooth Muscle Cells*. PLOS ONE 9(6): e99625
   (2014). [doi:10.1371/journal.pone.0099625](https://doi.org/10.1371/journal.pone.0099625)
 
-The study is distributed under the Creative Commons Attribution license. The
-source must be credited when its material is reused.
+The study is distributed under the
+[Creative Commons Attribution 4.0 license](https://creativecommons.org/licenses/by/4.0/).
+The original authors and source must be credited, and derivative reuse must
+indicate that changes were made.
 
 The gallery preparation script:
 
@@ -30,12 +32,14 @@ The gallery preparation script:
 - uses the submitted `q_value` as FDR.
 
 The filtered source values are retained unchanged in the script's
-`airway_dex` object. The rendered gallery uses a separate `airway_demo` copy:
-ten default labelled genes receive documented display-only log2 fold changes,
-and the ten submitted zero FDR values receive an ordered ladder of small
-positive display values. The original values remain in `source_log2FC` and
-`source_FDR`. These adjustments improve label-layout demonstration and are not
-intended for scientific interpretation.
+`airway_dex` object. The rendered gallery uses a separate source-shaped
+derivative named `airway_demo`. Every source row receives small deterministic
+coordinate perturbations with threshold-class guards; ten label rows receive
+documented display anchors; and 90 mirrored support rows are added to balance
+the left wing. Original coordinates remain in `source_log2FC` and `source_FDR`,
+and `demo_origin` identifies the added `synthetic_support` rows. These changes
+are made only to demonstrate plot and label layouts and are not intended for
+scientific interpretation.
 
 The downloaded GEO file is not committed to this repository and is not
 included in the R source package.
