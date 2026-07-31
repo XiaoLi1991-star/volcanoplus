@@ -2,6 +2,8 @@ utils::globalVariables(c(
   ".vp_flag_hjust",
   ".vp_flag_x",
   ".vp_flag_y",
+  ".vp_display_log2fc",
+  ".vp_fc_capped",
   ".vp_gate",
   ".vp_label",
   ".vp_label_colour",

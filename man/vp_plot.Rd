@@ -24,7 +24,9 @@ vp_plot(
   title = NULL,
   subtitle = NULL,
   caption = NULL,
-  seed = 2026
+  seed = 2026,
+  symmetric_limits = TRUE,
+  fc_cap = NULL
 )
 }
 \arguments{
@@ -50,6 +52,12 @@ labels.}
 \item{show_thresholds}{Draw fold-change and p-value threshold lines.}
 \item{title, subtitle, caption}{Optional text; all default to \code{NULL}.}
 \item{seed}{Reproducible label-layout seed.}
+\item{symmetric_limits}{Use matching negative and positive x-axis limits
+centred on zero.}
+\item{fc_cap}{Optional finite maximum absolute displayed log2 fold change. It
+must be positive and at least \code{fc_cutoff}. Values beyond the cap are drawn
+at the corresponding signed cap while threshold classification continues to
+use the original values.}
 }
 \value{
 A \code{ggplot} object with resolved metadata available through

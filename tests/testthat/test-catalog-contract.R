@@ -24,6 +24,10 @@ test_that("formal arguments and capability metadata stay in parity", {
   expect_identical(formals(vp_plot)$top_n, 5)
   expect_identical(formals(vp_validate)$top_n, 5)
   expect_identical(formals(vp_plot)$base_size, 11.5)
+  expect_true(formals(vp_plot)$symmetric_limits)
+  expect_null(formals(vp_plot)$fc_cap)
+  expect_true(formals(vp_validate)$symmetric_limits)
+  expect_null(formals(vp_validate)$fc_cap)
   expect_identical(
     capabilities$parameters$default[capabilities$parameters$parameter == "top_n"],
     "5"
@@ -31,6 +35,16 @@ test_that("formal arguments and capability metadata stay in parity", {
   expect_identical(
     capabilities$parameters$default[capabilities$parameters$parameter == "base_size"],
     "11.5"
+  )
+  expect_identical(
+    capabilities$parameters$default[
+      capabilities$parameters$parameter == "symmetric_limits"
+    ],
+    "TRUE"
+  )
+  expect_identical(
+    capabilities$parameters$default[capabilities$parameters$parameter == "fc_cap"],
+    "NULL"
   )
   expect_identical(capabilities$output_formats, c("png", "pdf", "svg", "tiff"))
   expect_equal(capabilities$recommended_export$dpi, 320)
@@ -76,6 +90,12 @@ test_that("input profiles and template contracts are complete", {
   expect_identical(names(contracts), vp_templates()$template)
   expect_true(all(vapply(contracts, `[[`, character(1), "status") == "stable"))
   expect_true(all(vapply(contracts, `[[`, character(1), "label_fontface") == "plain"))
+  expect_true(all(vapply(
+    contracts,
+    function(contract) "signed_log2fc_display_cap" %in%
+      contract$allowed_transformations,
+    logical(1)
+  )))
   expect_identical(
     vapply(contracts, `[[`, character(1), "palette_id"),
     stats::setNames(vp_templates()$palette_id, vp_templates()$template)

@@ -71,6 +71,10 @@
 #' @param label_genes Optional labels requested by the user.
 #' @param top_n Number of automatic labels per direction.
 #' @param fc_cutoff,p_cutoff Significance thresholds.
+#' @param symmetric_limits Use matching negative and positive x-axis limits
+#'   centred on zero.
+#' @param fc_cap Optional finite maximum absolute displayed log2 fold change.
+#'   It must be positive and at least `fc_cutoff`.
 #'
 #' @return A structured validation result.
 #' @export
@@ -82,7 +86,9 @@ vp_validate <- function(data,
                         label_genes = NULL,
                         top_n = 5,
                         fc_cutoff = log2(1.5),
-                        p_cutoff = 0.05) {
+                        p_cutoff = 0.05,
+                        symmetric_limits = TRUE,
+                        fc_cap = NULL) {
   errors <- character()
   warnings <- character()
   specs <- .vp_template_specs()
@@ -92,6 +98,14 @@ vp_validate <- function(data,
     !is.na(fc_cutoff) && is.finite(fc_cutoff) && fc_cutoff >= 0
   p_cutoff_valid <- is.numeric(p_cutoff) && length(p_cutoff) == 1L &&
     !is.na(p_cutoff) && is.finite(p_cutoff) && p_cutoff > 0 && p_cutoff <= 1
+  symmetric_limits_valid <- is.logical(symmetric_limits) &&
+    length(symmetric_limits) == 1L && !is.na(symmetric_limits)
+  fc_cap_valid <- is.null(fc_cap) || (
+    is.numeric(fc_cap) && length(fc_cap) == 1L &&
+      !is.na(fc_cap) && is.finite(fc_cap) && fc_cap > 0
+  )
+  fc_cap_threshold_valid <- !fc_cap_valid || is.null(fc_cap) ||
+    !fc_cutoff_valid || fc_cap >= fc_cutoff
 
   if (!is.data.frame(data)) {
     errors <- c(errors, "`data` must be a data frame.")
@@ -164,6 +178,21 @@ vp_validate <- function(data,
               )
             }
           }
+          if (fc_cap_valid && !is.null(fc_cap)) {
+            capped_negative <- sum(valid_rows & fc < -fc_cap, na.rm = TRUE)
+            capped_positive <- sum(valid_rows & fc > fc_cap, na.rm = TRUE)
+            if (capped_negative + capped_positive > 0L) {
+              warnings <- c(
+                warnings,
+                paste0(
+                  capped_negative,
+                  " negative and ",
+                  capped_positive,
+                  " positive row(s) will be displayed at the fold-change cap."
+                )
+              )
+            }
+          }
         }
       }
       label_chr <- as.character(labels)
@@ -205,6 +234,17 @@ vp_validate <- function(data,
   if (!p_cutoff_valid) {
     errors <- c(errors, "`p_cutoff` must be in (0, 1].")
   }
+  if (!symmetric_limits_valid) {
+    errors <- c(errors, "`symmetric_limits` must be TRUE or FALSE.")
+  }
+  if (!fc_cap_valid) {
+    errors <- c(errors, "`fc_cap` must be NULL or one positive finite number.")
+  } else if (!fc_cap_threshold_valid) {
+    errors <- c(
+      errors,
+      "`fc_cap` must be greater than or equal to `fc_cutoff`."
+    )
+  }
 
   suggested_fix <- if (length(errors)) {
     "Correct the blocking errors before calling vp_plot()."
@@ -230,7 +270,17 @@ vp_validate <- function(data,
       profile_id = "differential_expression",
       confidence = if (length(errors)) 0 else 1,
       mapping = mappings,
-      transformations = c("pvalue -> -log10(pvalue)", transformation_classes),
+      transformations = c(
+        "pvalue -> -log10(pvalue)",
+        if (is.null(fc_cap)) {
+          "log2fc display -> unchanged"
+        } else if (fc_cap_valid) {
+          paste0("log2fc display -> signed cap at ", fc_cap)
+        } else {
+          "log2fc display -> unresolved"
+        },
+        transformation_classes
+      ),
       candidate_templates = names(specs),
       blocking_errors = unique(errors),
       warnings = unique(warnings),
@@ -239,7 +289,13 @@ vp_validate <- function(data,
         template = template,
         top_n = if (top_n_valid) as.integer(top_n) else NA_integer_,
         fc_cutoff = fc_cutoff,
-        p_cutoff = p_cutoff
+        p_cutoff = p_cutoff,
+        symmetric_limits = if (symmetric_limits_valid) {
+          symmetric_limits
+        } else {
+          NA
+        },
+        fc_cap = if (fc_cap_valid) fc_cap else NA_real_
       )
     ),
     class = "volcanoplus_validation"

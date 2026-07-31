@@ -59,7 +59,29 @@ vp_save(plot, "volcano.png")
 The default thresholds are `abs(log2FC) >= log2(1.5)` and `P <= 0.05`.
 The default label selection is `label_genes = NULL, top_n = 5`, which labels
 up to five genes in each direction. Titles, subtitles, and captions default to
-`NULL`, making the result suitable for use as a figure panel.
+`NULL`, making the result suitable for use as a figure panel. The x axis uses
+matching negative and positive limits by default (`symmetric_limits = TRUE`),
+so zero remains visually centred even when one direction contains more extreme
+fold changes.
+
+## Fold-change display range
+
+Use `symmetric_limits = FALSE` when the x axis should follow the natural data
+range. Use `fc_cap` to keep extreme fold changes from compressing the main
+point cloud:
+
+```r
+vp_plot(
+  results, "log2FoldChange", "padj", "gene",
+  symmetric_limits = TRUE,
+  fc_cap = 5
+)
+```
+
+With `fc_cap = 5`, values above 5 are drawn at 5 and values below -5 are drawn
+at -5. Their signs, original values, significance classes, and automatic-label
+ranking are retained. `fc_cap` defaults to `NULL`, so no values are capped, and
+must be at least as large as `fc_cutoff`.
 
 ## Gene labels
 
@@ -134,8 +156,9 @@ plot +
   ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5))
 ```
 
-The palette, point alpha, thresholds, threshold lines, class counts, and text
-can also be overridden through `vp_plot()`.
+The palette, point alpha, thresholds, threshold lines, axis symmetry,
+fold-change display cap, class counts, and text can also be overridden through
+`vp_plot()`.
 
 ## Export
 
@@ -179,8 +202,9 @@ outside the package source. Attribution and processing details are recorded in
 `vp_capabilities()`, `vp_input_profiles()`, `vp_template_contract()`, and
 `vp_validate()` expose data roles, parameter bounds, template semantics,
 warnings, and recommended export settings for programmatic use.
-`vp_resolved_spec()` returns the mappings, thresholds, colours, selected
-labels, class counts, seed, and export defaults attached to a plot.
+`vp_resolved_spec()` returns the mappings, thresholds, display limits and cap,
+colours, selected labels, capped-point and class counts, seed, and export
+defaults attached to a plot.
 
 ## License
 

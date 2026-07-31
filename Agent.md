@@ -19,6 +19,12 @@ Explicit labels are selected with `label_genes`. The default
 direction. Use `top_n = 0` for no automatic labels or
 `label_genes = character(0)` to suppress labels explicitly.
 
+The default `symmetric_limits = TRUE` uses matching negative and positive
+x-axis limits. Set `symmetric_limits = FALSE` to use the natural data range.
+`fc_cap = NULL` leaves fold changes unchanged; a positive `fc_cap` maps
+displayed values beyond the bound to the signed bound without changing
+threshold classes or label ranking.
+
 ## Required data roles
 
 - `log2fc`: finite numeric log2 fold changes.
@@ -50,5 +56,6 @@ optional and default to `NULL`.
 - `vp_input_profiles()`: supported semantic input profile.
 - `vp_template_contract()`: template-specific scientific and visual contract.
 - `vp_validate()`: blocking errors and non-blocking warnings.
-- `vp_resolved_spec()`: effective mappings, palette, thresholds, labels, counts,
-  seed, and export defaults for a rendered plot.
+- `vp_resolved_spec()`: effective mappings, palette, thresholds, display
+  limits, fold-change cap, labels, counts, seed, and export defaults for a
+  rendered plot.

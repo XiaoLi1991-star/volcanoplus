@@ -51,3 +51,52 @@ test_that("duplicate and missing requested labels produce actionable warnings", 
   expect_true(any(grepl("Duplicate labels", result$warnings)))
   expect_true(any(grepl("Requested label", result$warnings)))
 })
+
+test_that("axis display controls are validated and resolved", {
+  valid <- vp_validate(
+    test_data,
+    "log2FC",
+    "pvalue",
+    "gene",
+    symmetric_limits = FALSE,
+    fc_cap = 2
+  )
+  expect_length(valid$blocking_errors, 0L)
+  expect_false(valid$resolved_options$symmetric_limits)
+  expect_equal(valid$resolved_options$fc_cap, 2)
+  expect_true(any(grepl("signed cap at 2", valid$transformations)))
+
+  expect_match(
+    vp_validate(
+      test_data,
+      "log2FC",
+      "pvalue",
+      "gene",
+      symmetric_limits = 1
+    )$blocking_errors,
+    "symmetric_limits",
+    all = FALSE
+  )
+  expect_match(
+    vp_validate(
+      test_data,
+      "log2FC",
+      "pvalue",
+      "gene",
+      fc_cap = 0
+    )$blocking_errors,
+    "positive finite",
+    all = FALSE
+  )
+  expect_match(
+    vp_validate(
+      test_data,
+      "log2FC",
+      "pvalue",
+      "gene",
+      fc_cap = 0.5
+    )$blocking_errors,
+    "greater than or equal",
+    all = FALSE
+  )
+})

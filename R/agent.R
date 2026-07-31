@@ -5,34 +5,35 @@
       "top_n", "fc_cutoff", "p_cutoff", "pvalue_label", "palette",
       "point_size", "point_alpha", "label_size", "base_size",
       "legend_position", "show_counts", "show_thresholds",
-      "title", "subtitle", "caption", "seed"
+      "title", "subtitle", "caption", "seed", "symmetric_limits", "fc_cap"
     ),
     type = c(
       "data.frame", rep("column_name", 3), "choice", "character_vector",
       "integer", "number", "number", "string", "named_colour_vector",
       "number_or_null", "number_or_null", "number_or_null", "number",
       "choice", "logical", "logical", "string_or_null", "string_or_null",
-      "string_or_null", "integer"
+      "string_or_null", "integer", "logical", "number_or_null"
     ),
     required = c(
-      TRUE, TRUE, TRUE, TRUE, rep(FALSE, 18)
+      TRUE, TRUE, TRUE, TRUE, rep(FALSE, 20)
     ),
     default = c(
       NA, NA, NA, NA, "nc_direct", "NULL", "5", "log2(1.5)", "0.05",
       "P", "NULL", "NULL", "NULL", "NULL", "11.5", "top", "FALSE",
-      "TRUE", "NULL", "NULL", "NULL", "2026"
+      "TRUE", "NULL", "NULL", "NULL", "2026", "TRUE", "NULL"
     ),
     choices = c(
       rep(NA, 4),
       paste(vp_templates()$template, collapse = "|"),
       rep(NA, 10),
       "top|bottom|left|right|none",
-      rep(NA, 6)
+      rep(NA, 8)
     ),
     bounds = c(
       rep(NA, 6), "[0, Inf)", "[0, Inf)", "(0, 1]", NA, NA,
       "(0, Inf)|NULL", "(0, 1]|NULL", "(0, Inf)|NULL", "(0, Inf)",
-      NA, NA, NA, NA, NA, NA, "finite integer"
+      NA, NA, NA, NA, NA, NA, "finite integer", NA,
+      "[fc_cutoff, Inf)|NULL"
     ),
     description = c(
       "Differential-expression result table.",
@@ -56,7 +57,12 @@
       "Optional panel title; defaults to no title.",
       "Optional panel subtitle; defaults to no subtitle.",
       "Optional caption; numbered_key appends its gene key here.",
-      "Deterministic label-layout seed."
+      "Deterministic label-layout seed.",
+      "Use matching negative and positive x-axis limits centred on zero.",
+      paste(
+        "Optional maximum absolute displayed log2 fold change;",
+        "classification retains the original values."
+      )
     ),
     stringsAsFactors = FALSE
   )
@@ -121,7 +127,10 @@ vp_template_contract <- function(template = NULL) {
       accepted_column_types = c(log2fc = "numeric", pvalue = "numeric", label = "character"),
       row_limits = c(min = 3, max = Inf),
       default_mapping = c(x = "log2fc", y = "-log10(pvalue)", colour = colour_role),
-      allowed_transformations = "pvalue_to_negative_log10",
+      allowed_transformations = c(
+        "pvalue_to_negative_log10",
+        "signed_log2fc_display_cap"
+      ),
       encoding = spec$encoding,
       unsuitable_data_warning = spec$unsuitable,
       alternative_template = if (template_id == "top_flag") "numbered_key" else "classic_straight",
@@ -171,6 +180,13 @@ print.volcanoplus_resolved_spec <- function(x, ...) {
   cat("template:", x$template, "\n")
   cat("palette:", x$palette_id, "\n")
   cat("rows:", x$n_rows, "\n")
+  cat(
+    "x display:",
+    if (isTRUE(x$symmetric_limits)) "symmetric" else "data range",
+    "| cap:",
+    if (is.null(x$fc_cap)) "none" else x$fc_cap,
+    "\n"
+  )
   cat(
     "classes:",
     paste(names(x$class_counts), unname(x$class_counts), sep = "=", collapse = ", "),

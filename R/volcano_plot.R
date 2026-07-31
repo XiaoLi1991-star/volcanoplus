@@ -1,4 +1,10 @@
-.vp_prepare_data <- function(data, log2fc, pvalue, label, fc_cutoff, p_cutoff) {
+.vp_prepare_data <- function(data,
+                             log2fc,
+                             pvalue,
+                             label,
+                             fc_cutoff,
+                             p_cutoff,
+                             fc_cap = NULL) {
   fc <- data[[log2fc]]
   p <- data[[pvalue]]
   keep <- is.finite(fc) & is.finite(p) & p >= 0 & p <= 1
@@ -38,12 +44,32 @@
     d$.vp_gate,
     levels = c("Neither", "FC only", "P only", "Both")
   )
+  d$.vp_display_log2fc <- d$.vp_log2fc
+  d$.vp_fc_capped <- FALSE
+  if (!is.null(fc_cap)) {
+    d$.vp_display_log2fc <- pmax(
+      -fc_cap,
+      pmin(fc_cap, d$.vp_log2fc)
+    )
+    d$.vp_fc_capped <- abs(d$.vp_log2fc) > fc_cap
+  }
 
   # Draw the neutral cloud first so significant points stay visible.
   d <- d[order(as.character(d$.vp_status) != "NS"), , drop = FALSE]
   rownames(d) <- NULL
   attr(d, "zero_floor") <- zero_floor
   d
+}
+
+.vp_x_limits <- function(d, symmetric_limits, fc_cutoff) {
+  if (!isTRUE(symmetric_limits)) {
+    return(NULL)
+  }
+  x_abs <- max(abs(d$.vp_display_log2fc), fc_cutoff, na.rm = TRUE)
+  if (!is.finite(x_abs) || x_abs <= 0) {
+    x_abs <- 1
+  }
+  c(-x_abs, x_abs)
 }
 
 .vp_select_labels <- function(d, label_genes, top_n) {
@@ -134,6 +160,7 @@
                           show_thresholds,
                           fc_cutoff,
                           p_cutoff,
+                          x_limits,
                           pvalue_label,
                           title,
                           subtitle,
@@ -153,7 +180,10 @@
   }
   names(legend_labels) <- legend_breaks
 
-  p <- ggplot2::ggplot(d, ggplot2::aes(x = .vp_log2fc, y = .vp_score))
+  p <- ggplot2::ggplot(
+    d,
+    ggplot2::aes(x = .vp_display_log2fc, y = .vp_score)
+  )
   if (show_thresholds) {
     p <- p +
       ggplot2::geom_vline(
@@ -342,6 +372,7 @@
       guide = if (fill_legend) "legend" else "none"
     ) +
     ggplot2::scale_x_continuous(
+      limits = x_limits,
       expand = ggplot2::expansion(mult = c(0.1, 0.1))
     ) +
     ggplot2::scale_y_continuous(
@@ -384,7 +415,7 @@
 }
 
 .vp_repel_bounds <- function(p) {
-  x_range <- range(p$data$.vp_log2fc, finite = TRUE)
+  x_range <- range(p$data$.vp_display_log2fc, finite = TRUE)
   x_padding <- max(diff(x_range) * 0.04, 0.04)
   x_range + c(-x_padding, x_padding)
 }
@@ -560,13 +591,13 @@
   if (!nrow(labels)) {
     return(labels)
   }
-  x_abs <- max(abs(d$.vp_log2fc), na.rm = TRUE)
+  x_abs <- max(abs(d$.vp_display_log2fc), na.rm = TRUE)
   x_abs <- if (x_abs > 0) x_abs else 1
   y_max <- max(d$.vp_score, na.rm = TRUE)
   y_max <- if (y_max > 0) y_max else 1
 
   labels$.vp_side <- ifelse(labels$.vp_log2fc < 0, "left", "right")
-  labels$.vp_flag_x <- labels$.vp_log2fc
+  labels$.vp_flag_x <- labels$.vp_display_log2fc
   labels$.vp_flag_y <- labels$.vp_score + y_max * 0.115
 
   # Stagger nearby flags vertically while keeping their stems local and
@@ -615,7 +646,7 @@
     ggplot2::geom_segment(
       data = layout,
       ggplot2::aes(
-        x = .vp_log2fc,
+        x = .vp_display_log2fc,
         y = .vp_score,
         xend = .vp_flag_x,
         yend = .vp_flag_y
@@ -669,13 +700,13 @@
 
 .vp_numbered_layout <- function(d, labels) {
   layout <- labels
-  layout$.vp_number_x <- layout$.vp_log2fc
+  layout$.vp_number_x <- layout$.vp_display_log2fc
   layout$.vp_number_y <- layout$.vp_score
   if (nrow(layout) < 2L) {
     return(layout)
   }
 
-  x_range <- range(d$.vp_log2fc, finite = TRUE)
+  x_range <- range(d$.vp_display_log2fc, finite = TRUE)
   y_range <- range(d$.vp_score, finite = TRUE)
   x_span <- max(diff(x_range), .Machine$double.eps)
   y_span <- max(diff(y_range), .Machine$double.eps)
@@ -693,7 +724,7 @@
 
   for (index in seq_len(nrow(layout))) {
     origin <- c(
-      (layout$.vp_log2fc[[index]] - x_range[[1]]) / x_span,
+      (layout$.vp_display_log2fc[[index]] - x_range[[1]]) / x_span,
       (layout$.vp_score[[index]] - y_range[[1]]) / y_span
     )
     candidates <- sweep(
@@ -744,7 +775,7 @@
     ggplot2::geom_segment(
       data = layout,
       ggplot2::aes(
-        x = .vp_log2fc,
+        x = .vp_display_log2fc,
         y = .vp_score,
         xend = .vp_number_x,
         yend = .vp_number_y,
@@ -817,6 +848,12 @@
 #' @param show_thresholds Draw fold-change and p-value threshold lines.
 #' @param title,subtitle,caption Optional text. All default to `NULL`.
 #' @param seed Reproducible seed passed to label-repulsion methods.
+#' @param symmetric_limits Use matching negative and positive x-axis limits
+#'   centred on zero.
+#' @param fc_cap Optional finite maximum absolute displayed log2 fold change.
+#'   It must be positive and at least `fc_cutoff`. Values beyond the cap are
+#'   drawn at `-fc_cap` or `fc_cap` while threshold classification continues
+#'   to use the original values.
 #'
 #' @return A `ggplot` object with resolved metadata available through
 #'   [vp_resolved_spec()].
@@ -842,7 +879,9 @@ vp_plot <- function(data,
                     title = NULL,
                     subtitle = NULL,
                     caption = NULL,
-                    seed = 2026) {
+                    seed = 2026,
+                    symmetric_limits = TRUE,
+                    fc_cap = NULL) {
   validation <- vp_validate(
     data = data,
     log2fc = log2fc,
@@ -852,7 +891,9 @@ vp_plot <- function(data,
     label_genes = label_genes,
     top_n = top_n,
     fc_cutoff = fc_cutoff,
-    p_cutoff = p_cutoff
+    p_cutoff = p_cutoff,
+    symmetric_limits = symmetric_limits,
+    fc_cap = fc_cap
   )
   if (length(validation$blocking_errors)) {
     stop(paste(validation$blocking_errors, collapse = "\n"), call. = FALSE)
@@ -893,7 +934,16 @@ vp_plot <- function(data,
   subtitle <- .vp_optional_text(subtitle, "subtitle")
   caption <- .vp_optional_text(caption, "caption")
 
-  d <- .vp_prepare_data(data, log2fc, pvalue, label, fc_cutoff, p_cutoff)
+  d <- .vp_prepare_data(
+    data,
+    log2fc,
+    pvalue,
+    label,
+    fc_cutoff,
+    p_cutoff,
+    fc_cap
+  )
+  x_limits <- .vp_x_limits(d, symmetric_limits, fc_cutoff)
   labels <- .vp_select_labels(d, label_genes, top_n)
   if (identical(spec$label_style, "numbered") && nrow(labels)) {
     labels$.vp_number <- seq_len(nrow(labels))
@@ -912,6 +962,7 @@ vp_plot <- function(data,
     show_thresholds = show_thresholds,
     fc_cutoff = fc_cutoff,
     p_cutoff = p_cutoff,
+    x_limits = x_limits,
     pvalue_label = pvalue_label,
     title = title,
     subtitle = subtitle,
@@ -938,6 +989,10 @@ vp_plot <- function(data,
   } else {
     table(factor(d$.vp_status, levels = c("Down", "NS", "Up")))
   }
+  capped_counts <- c(
+    Negative = sum(d$.vp_fc_capped & d$.vp_log2fc < 0),
+    Positive = sum(d$.vp_fc_capped & d$.vp_log2fc > 0)
+  )
   attr(p, "volcanoplus_spec") <- list(
     template = template,
     family = spec$family,
@@ -954,6 +1009,10 @@ vp_plot <- function(data,
     legend_position = legend_position,
     show_counts = show_counts,
     show_thresholds = show_thresholds,
+    symmetric_limits = symmetric_limits,
+    fc_cap = fc_cap,
+    x_limits = x_limits,
+    capped_counts = capped_counts,
     seed = as.integer(seed),
     n_rows = nrow(d),
     class_counts = counts,

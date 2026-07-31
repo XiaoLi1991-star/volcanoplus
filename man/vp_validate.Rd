@@ -11,7 +11,9 @@ vp_validate(
   label_genes = NULL,
   top_n = 5,
   fc_cutoff = log2(1.5),
-  p_cutoff = 0.05
+  p_cutoff = 0.05,
+  symmetric_limits = TRUE,
+  fc_cap = NULL
 )
 }
 \arguments{
@@ -21,6 +23,10 @@ vp_validate(
 \item{label_genes}{Optional requested labels.}
 \item{top_n}{Automatic labels per direction.}
 \item{fc_cutoff, p_cutoff}{Significance thresholds.}
+\item{symmetric_limits}{Use matching negative and positive x-axis limits
+centred on zero.}
+\item{fc_cap}{Optional finite maximum absolute displayed log2 fold change. It
+must be positive and at least \code{fc_cutoff}.}
 }
 \value{
 A structured \code{volcanoplus_validation} object containing mappings,

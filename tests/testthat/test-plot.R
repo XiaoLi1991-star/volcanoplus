@@ -22,6 +22,96 @@ test_that("paper-panel defaults omit narrative text", {
   expect_null(plot$labels$caption)
 })
 
+test_that("x-axis limits are symmetric by default and can be released", {
+  plot <- vp_plot(
+    test_data,
+    "log2FC",
+    "pvalue",
+    "gene",
+    top_n = 0
+  )
+  x_limits <- plot$scales$get_scales("x")$limits
+  expect_equal(x_limits[[1]], -x_limits[[2]])
+  expect_true(vp_resolved_spec(plot)$symmetric_limits)
+  expect_equal(vp_resolved_spec(plot)$x_limits, x_limits)
+
+  natural_plot <- vp_plot(
+    test_data,
+    "log2FC",
+    "pvalue",
+    "gene",
+    top_n = 0,
+    symmetric_limits = FALSE
+  )
+  expect_null(natural_plot$scales$get_scales("x")$limits)
+  expect_false(vp_resolved_spec(natural_plot)$symmetric_limits)
+  expect_null(vp_resolved_spec(natural_plot)$x_limits)
+})
+
+test_that("fc_cap preserves sign and classification while capping display x", {
+  cap_data <- test_data
+  cap_data$log2FC[1:4] <- c(-8, -2, 3, 9)
+
+  uncapped <- vp_plot(
+    cap_data,
+    "log2FC",
+    "pvalue",
+    "gene",
+    top_n = 0
+  )
+  capped <- vp_plot(
+    cap_data,
+    "log2FC",
+    "pvalue",
+    "gene",
+    top_n = 0,
+    fc_cap = 1
+  )
+
+  expect_identical(capped$data$.vp_log2fc, uncapped$data$.vp_log2fc)
+  expect_identical(capped$data$.vp_status, uncapped$data$.vp_status)
+  expect_true(all(capped$data$.vp_display_log2fc <= 1))
+  expect_true(all(capped$data$.vp_display_log2fc >= -1))
+  expect_true(all(
+    capped$data$.vp_display_log2fc[capped$data$.vp_log2fc > 1] == 1
+  ))
+  expect_true(all(
+    capped$data$.vp_display_log2fc[capped$data$.vp_log2fc < -1] == -1
+  ))
+
+  resolved <- vp_resolved_spec(capped)
+  expect_equal(resolved$fc_cap, 1)
+  expect_equal(resolved$x_limits, c(-1, 1))
+  expect_equal(
+    unname(resolved$capped_counts),
+    c(
+      sum(capped$data$.vp_log2fc < -1),
+      sum(capped$data$.vp_log2fc > 1)
+    )
+  )
+
+  built_x <- unlist(lapply(ggplot2::ggplot_build(capped)$data, `[[`, "x"))
+  expect_true(all(abs(built_x[is.finite(built_x)]) <= 1))
+})
+
+test_that("all templates apply the fold-change display cap", {
+  cap_data <- test_data
+  cap_data$log2FC[1:2] <- c(-7, 8)
+  for (template_name in vp_templates()$template) {
+    plot <- vp_plot(
+      cap_data,
+      "log2FC",
+      "pvalue",
+      "gene",
+      template = template_name,
+      top_n = 2,
+      fc_cap = 2
+    )
+    expect_equal(range(plot$data$.vp_display_log2fc), c(-2, 2))
+    expect_silent(ggplot2::ggplot_build(plot))
+  }
+})
+
 test_that("gene labels use upright type across templates", {
   for (template_name in vp_templates()$template) {
     plot <- vp_plot(
@@ -158,7 +248,7 @@ test_that("replacement templates use distinct label geometry", {
   )
   top_labels <- .vp_select_labels(top_data, NULL, 5)
   top_layout <- .vp_top_flag_layout(top_data, top_labels)
-  x_near <- max(abs(top_data$.vp_log2fc)) * 0.16
+  x_near <- max(abs(top_data$.vp_display_log2fc)) * 0.16
   y_clearance <- max(top_data$.vp_score) * 0.2
   for (side in c("left", "right")) {
     side_layout <- top_layout[top_layout$.vp_side == side, , drop = FALSE]
@@ -199,10 +289,12 @@ test_that("replacement templates use distinct label geometry", {
   dense_labels <- top_labels[seq_len(4L), , drop = FALSE]
   dense_labels$.vp_number <- seq_len(nrow(dense_labels))
   dense_labels$.vp_log2fc[[4]] <- dense_labels$.vp_log2fc[[3]] + 0.001
+  dense_labels$.vp_display_log2fc[[4]] <-
+    dense_labels$.vp_display_log2fc[[3]] + 0.001
   dense_labels$.vp_score[[4]] <- dense_labels$.vp_score[[3]] - 0.001
   numbered_layout <- .vp_numbered_layout(top_data, dense_labels)
   clearance <- attr(numbered_layout, "numbered_clearance")
-  x_range <- range(top_data$.vp_log2fc)
+  x_range <- range(top_data$.vp_display_log2fc)
   y_range <- range(top_data$.vp_score)
   x_position <- (
     numbered_layout$.vp_number_x - x_range[[1]]
@@ -218,7 +310,7 @@ test_that("replacement templates use distinct label geometry", {
   )^2
   expect_true(all(distance >= 0.99))
   expect_true(any(
-    numbered_layout$.vp_number_x != dense_labels$.vp_log2fc |
+    numbered_layout$.vp_number_x != dense_labels$.vp_display_log2fc |
       numbered_layout$.vp_number_y != dense_labels$.vp_score
   ))
 })
