@@ -134,6 +134,25 @@ test_that("gene labels use upright type across templates", {
   }
 })
 
+test_that("NEJM leaders retain visibly curved geometry", {
+  plot <- vp_plot(
+    test_data,
+    "log2FC",
+    "pvalue",
+    "gene",
+    template = "nejm_curve",
+    label_genes = test_labels
+  )
+  label_layer <- plot$layers[[length(plot$layers)]]
+
+  expect_gt(label_layer$aes_params$segment.curvature, 0.2)
+  expect_gte(label_layer$aes_params$segment.ncp, 5)
+  expect_gt(label_layer$aes_params$segment.angle, 45)
+  expect_false(label_layer$aes_params$segment.square)
+  expect_true(all(abs(label_layer$position$x) >= 0.5))
+  expect_gt(label_layer$position$y, 0.4)
+})
+
 test_that("all templates support a no-label rendering", {
   for (template_name in vp_templates()$template) {
     plot <- vp_plot(

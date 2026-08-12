@@ -571,17 +571,24 @@
       ggplot2::aes(label = .vp_label),
       colour = "#27313D",
       size = label_size,
+      nudge_x = if (curved) {
+        ifelse(labels$.vp_display_log2fc < 0, -0.55, 0.55)
+      } else {
+        0
+      },
+      nudge_y = if (curved) 0.45 else 0,
       box.padding = 0.28,
-      point.padding = 0.16,
+      point.padding = if (curved) 0.3 else 0.16,
       xlim = x_bounds,
       segment.colour = "#98A2B3",
       segment.size = 0.3,
-      segment.curvature = if (curved) 0.11 else 0,
-      segment.ncp = if (curved) 3 else 1,
-      segment.angle = 25,
+      segment.curvature = if (curved) 0.38 else 0,
+      segment.ncp = if (curved) 5 else 1,
+      segment.angle = if (curved) 70 else 25,
+      segment.square = !curved,
       min.segment.length = 0,
       max.overlaps = Inf,
-      force = 1.25,
+      force = if (curved) 1.35 else 1.25,
       seed = seed,
       show.legend = FALSE
     )
